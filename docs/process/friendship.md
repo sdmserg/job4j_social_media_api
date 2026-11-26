@@ -37,6 +37,22 @@ end
 @enduml
 ```
 
+## OfferFriendship — таблица переходов состояний
+
+| Команда | Исходное состояние | Новое состояние | Изменение подписки | Изменение дружбы                                 | Результат повторного вызова                                      |
+|---|---|---|---|--------------------------------------------------|------------------------------------------------------------------|
+| offerFriendship | Заявка отсутствует | PENDING | Инициатор подписывается на получателя | Без изменений                                    | 204 No Content, состояние не меняется                            |
+| acceptFriendship | PENDING | ACCEPTED | Получатель подписывается на инициатора | Создаётся дружба между инициатором и получателем | 204 No Content, состояние не меняется                            |
+| rejectFriendship | PENDING | REJECTED | Подписка инициатора на получателя сохраняется | без изменений, дружба не создаётся               | 204 No Content, состояние не меняется                            |
+| offerFriendship | PENDING | PENDING | Без изменений | Без изменений                                    | 204 No Content, состояние не меняется                            |
+| offerFriendship | ACCEPTED | ACCEPTED | Без изменений | Без изменений, дружба уже существует             | 204 No Content, состояние не меняется                            |
+| offerFriendship | REJECTED | REJECTED | Без изменений | Без изменений                                    | 409 Conflict, исключение OfferFriendshipAlreadyRejectedException |
+| acceptFriendship | ACCEPTED | ACCEPTED | Без изменений | Без изменений                                    | 204 No Content, состояние не меняется                            |
+| rejectFriendship | ACCEPTED | ACCEPTED | Без изменений | Без изменений                                    | 409 Conflict, исключение OfferFriendshipAlreadyAcceptedException |
+| acceptFriendship | REJECTED | REJECTED | Без изменений | Без изменений                                    | 409 Conflict, исключение OfferFriendshipAlreadyRejectedException |
+| rejectFriendship | REJECTED | REJECTED | Без изменений | Без изменений                                    | 204 No Content, состояние не меняется                            |
+
+
 ## Таблица действий
 
 | Действие                  | Инициатор | Предусловие                                                                                | Результат                                                                                           |
