@@ -1,0 +1,172 @@
+post:
+  summary: Принять предложение дружбы
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - offerId
+            - userId
+          properties:
+            offerId:
+              type: integer
+              format: int64
+              description: Идентификатор предложения дружбы
+              example: 1
+            userId:
+              type: integer
+              format: int64
+              description: Идентификатор пользователя, принимающего предложение
+              example: 2
+  responses:
+    '200':
+      description: Предложение дружбы принято. Созданы дружба и взаимная подписка
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - id
+              - fromUserId
+              - toUserId
+              - status
+              - createdAt
+            properties:
+              id:
+                type: integer
+                format: int64
+                description: Идентификатор предложения дружбы
+                example: 1
+              fromUserId:
+                type: integer
+                format: int64
+                description: Идентификатор пользователя, отправившего предложение дружбы
+                example: 1
+              toUserId:
+                type: integer
+                format: int64
+                description: Идентификатор пользователя, которому адресовано предложение дружбы
+                example: 2
+              status:
+                type: string
+                enum: [PENDING, ACCEPTED, REJECTED]
+                example: ACCEPTED
+              createdAt:
+                type: string
+                format: date-time
+                description: Дата и время создания предложения дружбы
+                example: '2026-11-28T19:00:00Z'
+    '204':
+      description: |
+        Повторное принятие предложения (ACCEPTED).
+        Если предложение уже принято, повторная операция не изменяет
+        состояние предложения. Тело ответа отсутствует.
+    '400':
+      description: Некорректные входные данные
+    '403':
+      description: |
+        Пользователь не является получателем предложения.
+        Если пользователь пытается принять предложение, которое было
+        отправлено другому пользователю.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - error
+              - code
+              - message
+              - path
+            properties:
+              status:
+                type: integer
+                description: HTTP-статус ответа
+                example: 403
+              error:
+                type: string
+                description: Текстовое название HTTP-статуса
+                example: Forbidden
+              code:
+                type: string
+                description: Код ошибки
+                example: OFFER_FRIENDSHIP_ACCEPT_FORBIDDEN
+              message:
+                type: string
+                description: Сообщение об ошибке
+                example: Только получатель предложения может его принять
+              path:
+                type: string
+                description: Путь запроса, при обработке которого возникла ошибка
+                example: /api/offer-friendships/accept
+    '404':
+      description: Предложение дружбы или пользователь не найдены.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - error
+              - code
+              - message
+              - path
+            properties:
+              status:
+                type: integer
+                description: HTTP-статус ответа
+                example: 404
+              error:
+                type: string
+                description: Текстовое название HTTP-статуса
+                example: Not Found
+              code:
+                type: string
+                enum: [OFFER_FRIENDSHIP_NOT_FOUND, USER_NOT_FOUND]
+                description: Код ошибки
+                example: OFFER_FRIENDSHIP_NOT_FOUND
+              message:
+                type: string
+                description: Сообщение об ошибке
+                example: Предложение дружбы не найдено
+              path:
+                type: string
+                description: Путь запроса, при обработке которого возникла ошибка
+                example: /api/offer-friendships/accept
+    '409':
+      description: |
+        Предложение о дружбе уже отклонено (REJECTED).
+        Если ранее предложение о дружбе было отклонено, повторное принятие запрещено.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - error
+              - code
+              - message
+              - path
+            properties:
+              status:
+                type: integer
+                description: HTTP-статус ответа
+                example: 409
+              error:
+                type: string
+                description: Текстовое название HTTP-статуса
+                example: Conflict
+              code:
+                type: string
+                description: Код ошибки
+                example: OFFER_FRIENDSHIP_ALREADY_REJECTED
+              message:
+                type: string
+                description: Сообщение об ошибке
+                example: Предложение о дружбе ранее было отклонено
+              path:
+                type: string
+                description: Путь запроса, при обработке которого возникла ошибка
+                example: /api/offer-friendships/accept
