@@ -9,6 +9,7 @@
 7. Система создаёт обратную подписку Бориса на Алису.
 
 ## Альтернативный сценарий: отклонение заявки
+
 1. Борис отклоняет заявку в друзья.
 2. Система изменяет статус заявки на `REJECTED`.
 3. Система не создаёт дружбу между Алисой и Борисом.
@@ -18,22 +19,61 @@
 
 ```plantuml
 @startuml
+title Принятие заявки в друзья
 actor Борис
-participant "Social Media API" as API
+participant OfferFriendshipController
+participant OfferFriendshipService
+participant FriendshipService
+participant SubscriptionService
+participant OfferFriendshipRepository
+participant FriendshipRepository
+participant SubscriptionRepository
 database DB
 
-Борис -> API : Принять заявку в друзья
-API -> DB : Найти заявку
+Борис -> OfferFriendshipController : Принять заявку в друзья
+OfferFriendshipController -> OfferFriendshipService : accept(offerId, userId)
 
-alt заявка найдена и находится в статусе `PENDING`
-    API -> DB : Изменить статус заявки на `ACCEPTED`
-    API -> DB : Создать дружбу Бориса и Алисы
-    API -> DB : Создать обратную подписку Бориса на Алису
-    API --> Борис : Заявка принята
-else заявка не найдена или находится не в статусе `PENDING`
-    API --> Борис : Сообщение об ошибке
+OfferFriendshipService -> OfferFriendshipRepository : findById(offerId)
+OfferFriendshipRepository -> DB : SELECT offer_friendship
+DB --> OfferFriendshipRepository : Заявка в друзья
+OfferFriendshipRepository --> OfferFriendshipService : offerFriendship
+
+alt заявка найдена, статус PENDING, userId == toUserId
+    OfferFriendshipService -> OfferFriendshipService : offerFriendship.accept()
+    OfferFriendshipService -> OfferFriendshipRepository: save(offerFriendship)
+    OfferFriendshipRepository -> DB : UPDATE offer_friendship
+    DB --> OfferFriendshipRepository : результат
+    OfferFriendshipRepository --> OfferFriendshipService : Сохранённая заявка OfferFriendship
+
+    OfferFriendshipService -> FriendshipService : createFriend(fromUserId, toUserId)
+    FriendshipService -> FriendshipRepository : createFriend(fromUserId, toUserId)
+    FriendshipRepository -> DB : INSERT friendship
+    DB --> FriendshipRepository : результат
+    FriendshipRepository --> FriendshipService : Friendship
+    FriendshipService --> OfferFriendshipService : результат операции
+
+    OfferFriendshipService -> SubscriptionService : subscribe(followerId, followedId)
+    SubscriptionService -> SubscriptionRepository : subscribe(followerId, followedId)
+    SubscriptionRepository -> DB : INSERT subscription
+    DB --> SubscriptionRepository : результат
+    SubscriptionRepository --> SubscriptionService : Subscription
+    SubscriptionService --> OfferFriendshipService : результат операции
+
+    OfferFriendshipService --> OfferFriendshipController : Заявка принята
+    OfferFriendshipController --> Борис : Заявка принята
+else заявка не найдена
+    OfferFriendshipService --> OfferFriendshipController : 404 Not Found
+    OfferFriendshipController --> Борис : Сообщение об ошибке
+else userId не совпадает с получателем заявки
+    OfferFriendshipService --> OfferFriendshipController : 403 Forbidden
+    OfferFriendshipController --> Борис : Сообщение об ошибке
+else статус ACCEPTED
+    OfferFriendshipService --> OfferFriendshipController : 204 No Content
+    OfferFriendshipController --> Борис : Заявка уже принята
+else статус REJECTED
+    OfferFriendshipService --> OfferFriendshipController : 409 Conflict
+    OfferFriendshipController --> Борис : Сообщение об ошибке
 end
-
 @enduml
 ```
 
