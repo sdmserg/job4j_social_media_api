@@ -62,8 +62,7 @@ Content-Type: application/json
   "error": "Unauthorized",
   "code": "UNAUTHORIZED",
   "message": "Требуется авторизация",
-  "path": "/api/friendships",
-  "timestamp": "2026-11-28T19:05:00Z"
+  "path": "/api/friendships"
 }
 ```
 

@@ -1,0 +1,67 @@
+get:
+  summary: Получить список подписок
+  responses:
+    '200':
+      description: |
+        Список подписок текущего пользователя.
+        Если подписок нет, возвращается пустой список.
+      content:
+        application/json:
+          schema:
+            type: array
+            description: Список подписок текущего пользователя
+            items:
+              type: object
+              required:
+                - id
+                - followedId
+                - createdAt
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                  description: Идентификатор подписки
+                  example: 1
+                followedId:
+                  type: integer
+                  format: int64
+                  description: Идентификатор пользователя, на которого подписан текущий пользователь
+                  example: 1
+                createdAt:
+                  type: string
+                  format: date-time
+                  description: Дата и время создания подписки
+                  example: '2026-11-28T19:00:00Z'
+    '401':
+      description: Пользователь не авторизован
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - status
+              - error
+              - code
+              - message
+              - path
+            properties:
+              status:
+                type: integer
+                description: HTTP-статус ответа
+                example: 401
+              error:
+                type: string
+                description: Текстовое название HTTP-статуса
+                example: Unauthorized
+              code:
+                type: string
+                description: Код ошибки
+                example: UNAUTHORIZED
+              message:
+                type: string
+                description: Сообщение об ошибке
+                example: Требуется авторизация
+              path:
+                type: string
+                description: Путь запроса, при обработке которого возникла ошибка
+                example: /api/subscribes
