@@ -52,6 +52,6 @@ public class OfferFriendshipEntity {
 
     @Override
     public final int hashCode() {
-        return OfferFriendshipEntity.class.hashCode();
+        return Objects.hashCode(getId());
     }
 }
