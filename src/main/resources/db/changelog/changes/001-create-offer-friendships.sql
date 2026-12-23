@@ -9,7 +9,7 @@ CREATE TABLE offer_friendships (
     created_at TIMESTAMPTZ NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL,
     CONSTRAINT chk_offer_friendships_different_users
-        CHECk (from_user_id <> to_user_id),
+        CHECK (from_user_id <> to_user_id),
     CONSTRAINT chk_offer_friendships_status
         CHECK (status IN ('PENDING', 'ACCEPTED', 'REJECTED')),
     CONSTRAINT uq_offer_friendships_users

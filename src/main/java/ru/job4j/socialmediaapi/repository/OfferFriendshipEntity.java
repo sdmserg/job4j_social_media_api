@@ -2,7 +2,6 @@ package ru.job4j.socialmediaapi.repository;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.apache.commons.lang3.ObjectUtils;
 import ru.job4j.socialmediaapi.domain.OfferFriendshipStatus;
 
 import java.time.Instant;
@@ -34,7 +33,7 @@ public class OfferFriendshipEntity {
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
-    private Instant updateAt;
+    private Instant updatedAt;
 
     @Override
     public final boolean equals(Object other) {
@@ -52,6 +51,6 @@ public class OfferFriendshipEntity {
 
     @Override
     public final int hashCode() {
-        return Objects.hashCode(getId());
+        return Objects.hashCode(id);
     }
 }
